@@ -307,7 +307,7 @@ class Evaluation:
 
             # Compute metrics for the current VectorStore and store results
             try:
-                for _metric_name, metric in self.parsed_metrics.items():
+                for metric in self.parsed_metrics.values():
                     result = metric.evaluate(results_df)
                     self.metric_results[result.name] = result.value
             except Exception as e:

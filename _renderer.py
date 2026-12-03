@@ -55,7 +55,7 @@ class Renderer(MdRenderer):
         parent = crnt_path.rsplit(".", 1)[0] + "."
         pkg = "classifai."
 
-        if crnt_path and not (name.startswith(pkg) or name.startswith(parent)):
+        if crnt_path and not (name.startswith((pkg, parent))):
             return f"{parent}{name}"
         elif not name.startswith(pkg):
             return f"{pkg}{name}"
