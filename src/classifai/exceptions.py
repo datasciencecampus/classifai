@@ -29,7 +29,7 @@ class ClassifaiError(Exception):
             # keep it readable + stable order
             try:
                 ctx = json.dumps(self.context, ensure_ascii=False, sort_keys=True, default=str)
-            except Exception:
+            except Exception:  # noqa: BLE001 - Context formatting must not mask the original exception.
                 ctx = str(self.context)
             base = f"{base} | context={ctx}"
         return base
