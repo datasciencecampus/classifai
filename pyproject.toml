@@ -67,7 +67,7 @@ line-length = 120
 indent-width = 4
 
 [tool.ruff.lint]
-select = [
+extend-select = [
     # Enabling ALL is not recommended it will implicitly enable new rules after upgrade.
     # "ALL",
 
@@ -131,7 +131,7 @@ dev = [
     "ipykernel>=6.29.5",
     "nbstripout>=0.8.1",
     "pre-commit>=4.3.0",
-    "ruff>=0.13.0",
+    "ruff>=0.17.6",
     "pytest-cov >= 6.0.0",
     "bandit >= 1.8.3",
     "pytest >= 8.3.5",

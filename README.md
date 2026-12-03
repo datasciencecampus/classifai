@@ -122,10 +122,7 @@ You provide a knowledgebase of labelled examples (currently only allows data to 
 from classifai.indexers import VectorStore
 
 vector_store = VectorStore(
-    file_name="occupations_knowledgebase.csv",
-    vectoriser=vectoriser,
-    batch_size=8,
-    output_dir="vector_store"
+    file_name="occupations_knowledgebase.csv", vectoriser=vectoriser, batch_size=8, output_dir="vector_store"
 )
 ```
 
@@ -135,7 +132,7 @@ The query is provided as a dataframe-like object to the search method, and the r
 ```python
 from classifai.indexers.dataclasses import VectorStoreSearchInput
 
-input_data = VectorStoreSearchInput({'id': [1], 'query':["construction worker scaffolder"]})
+input_data = VectorStoreSearchInput({"id": [1], "query": ["construction worker scaffolder"]})
 
 results = vector_store.search(input_data, n_results=5)
 print(results)

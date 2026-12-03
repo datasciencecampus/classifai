@@ -30,17 +30,23 @@ repos:
     hooks:
       - id: nbstripout
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.13.2
-    hooks:
-      # Run the linter.
-      - id: ruff-check
-        args: [ --fix ]
-      # Run the formatter.
-      - id: ruff-format
 
   - repo: local
     hooks:
+
+
+      - id: ruff-check
+        name: ruff (local)
+        entry: uv run ruff check
+        language: system
+        types: [python]
+
+      - id: ruff-format
+        name: ruff format (local)
+        entry: uv run ruff format
+        language: system
+        types: [python]
+        
       - id: forbid-new-init
         name: Check if __init__.py is added to the src folder
         entry: python

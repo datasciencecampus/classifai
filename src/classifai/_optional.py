@@ -4,8 +4,6 @@ from importlib.metadata import PackageNotFoundError, version
 class OptionalDependencyError(ImportError):
     """Raised when an optional dependency is required but missing."""
 
-    pass
-
 
 def _message(req: str | list[str], extra: str | None) -> str:
     singular_or_plural = "dependency" if isinstance(req, str) else "dependencies"
