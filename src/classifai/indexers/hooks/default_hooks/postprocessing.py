@@ -261,24 +261,19 @@ class RagHook(HookBase):
         """
         try:
             parsed_response = json.loads(llm_response)
-            if not isinstance(parsed_response, list):
-                raise HookError(
-                    "LLM response could not be parsed from JSON as a list", context={"postprocessing": "RAGHook"}
-                )
-            if len(parsed_response) != len(search_subset):
-                raise HookError(
-                    "LLM response length does not match search output length", context={"postprocessing": "RAGHook"}
-                )
         except json.JSONDecodeError as e:
             raise HookError(
                 "The LLM response could not be parsed as valid JSON",
                 context={"postprocessing": "RAGHook", "error": f"{e}", "response": llm_response},
             ) from e
-        except Exception as e:
+        if not isinstance(parsed_response, list):
             raise HookError(
-                "The LLM response parsing failed for an unknown reason",
-                context={"postprocessing": "RAGHook", "error": f"{e}"},
-            ) from None
+                "LLM response could not be parsed from JSON as a list", context={"postprocessing": "RAGHook"}
+            )
+        if len(parsed_response) != len(search_subset):
+            raise HookError(
+                "LLM response length does not match search output length", context={"postprocessing": "RAGHook"}
+            )
         return parsed_response
 
     def _call_llm(self, search_output: VectorStoreSearchOutput) -> VectorStoreSearchOutput:

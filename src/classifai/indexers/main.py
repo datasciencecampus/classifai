@@ -37,7 +37,6 @@ VectorStore Class:
 """
 
 import json
-import logging
 import os
 import time
 import uuid
@@ -47,6 +46,7 @@ import numpy as np
 import polars as pl
 from tqdm.autonotebook import tqdm
 
+from classifai._logging import make_logs
 from classifai._optional import OptionalDependencyError, check_deps
 from classifai.exceptions import (
     ClassifaiError,
@@ -68,6 +68,7 @@ from .dataclasses import (
 )
 
 _BATCH_SIZE = 128
+logger = make_logs(__name__)
 
 
 class VectorStore:
@@ -169,14 +170,9 @@ class VectorStore:
         self.quiet_mode = quiet_mode
         if self.quiet_mode:
             self.classifai_tqdm = lambda iterable, *args, **kwargs: iterable
-            logging.basicConfig(level=logging.WARNING, format="%(levelname)s - %(message)s", force=True)
         else:
             self.classifai_tqdm = tqdm
-            logging.basicConfig(level=logging.INFO, format="%(levelname)s - %(message)s", force=True)
-
-        logging.getLogger("httpcore").setLevel(logging.WARNING)
-        logging.getLogger("httpx").setLevel(logging.WARNING)
-        logging.getLogger("urllib3.connectionpool").setLevel(logging.WARNING)
+        make_logs(__name__, quiet_mode=self.quiet_mode)
 
         # ---- Input validation (caller mistakes) -> DataValidationError / ConfigurationError
         if not isinstance(file_name, str) or not file_name.strip():
@@ -251,7 +247,7 @@ class VectorStore:
         self.skip_save = skip_save
 
         if self.output_dir is not None and self.skip_save:
-            logging.warning(
+            logger.warning(
                 "VectorStore creation: output_dir is set to %s but skip_save is True, so the VectorStore will not be saved to disk. output_dir will be ignored.",
                 self.output_dir,
             )
@@ -265,7 +261,7 @@ class VectorStore:
             # ---- Output directory handling (filesystem problems) -> ConfigurationError
             try:
                 if self.output_dir is None:
-                    logging.info(
+                    logger.info(
                         "No output directory specified, attempting to use input file name as output folder name."
                     )
                     normalized_file_name = os.path.basename(os.path.splitext(self.file_name)[0])
@@ -323,7 +319,7 @@ class VectorStore:
                     },
                 ) from e
         else:
-            logging.debug("skip_save is set to True, the VectorStore will not be saved to disk after creation.")
+            logger.debug("skip_save is set to True, the VectorStore will not be saved to disk after creation.")
 
         # ---- Build index (wrap every unexpected failure) -> IndexBuildError
         try:
@@ -349,7 +345,7 @@ class VectorStore:
 
         if not self.skip_save:
             try:
-                logging.info("Gathering metadata and saving vector store / metadata...")
+                logger.info("Gathering metadata and saving vector store / metadata...")
                 vectors_out_path = os.path.join(self.output_dir, "vectors.parquet")
                 self.vectors.write_parquet(
                     vectors_out_path
@@ -358,7 +354,7 @@ class VectorStore:
                 metadata_out_path = os.path.join(self.output_dir, "metadata.json")
                 self._save_metadata(metadata_out_path)
 
-                logging.info("Vector Store created - files saved to %s", self.output_dir)
+                logger.info("Vector Store created - files saved to %s", self.output_dir)
             except ClassifaiError:
                 raise
             except Exception as e:
@@ -367,7 +363,7 @@ class VectorStore:
                     context={"cause_type": type(e).__name__, "cause_message": str(e)},
                 ) from e
         else:
-            logging.debug("skip_save is True, skipping saving VectorStore to disk.")
+            logger.debug("skip_save is True, skipping saving VectorStore to disk.")
 
     def _save_metadata(self, path: str):
         """Saves metadata about the `VectorStore` to a JSON file.
@@ -460,7 +456,7 @@ class VectorStore:
                 context={"file_name": self.file_name, "data_type": self.data_type},
             ) from e
 
-        logging.info("Processing file: %s...\n", self.file_name)
+        logger.info("Processing file: %s...\n", self.file_name)
 
         # ---- Embedding / dataframe build (vectoriser failures and mismatches) -> IndexBuildError
         try:
@@ -1108,12 +1104,12 @@ class VectorStore:
 
         if metadata.get("batch_size") is None:
             if batch_size is not None:
-                logging.warning(
+                logger.warning(
                     "Metadata is outdated (pre v1.1.0) and does not contain a batch_size. Using provided batch_size=%d.",
                     batch_size,
                 )
             else:
-                logging.warning(
+                logger.warning(
                     "Metadata is outdated (pre v1.1.0) and does not contain a batch_size. Defaulting to %d.",
                     _BATCH_SIZE,
                 )
@@ -1179,13 +1175,9 @@ class VectorStore:
             vector_store.quiet_mode = quiet_mode
             if vector_store.quiet_mode:
                 vector_store.classifai_tqdm = lambda iterable, *args, **kwargs: iterable
-                logging.basicConfig(level=logging.WARNING, format="%(levelname)s - %(message)s", force=True)
             else:
                 vector_store.classifai_tqdm = tqdm
-                logging.basicConfig(level=logging.INFO, format="%(levelname)s - %(message)s", force=True)
-            logging.getLogger("httpcore").setLevel(logging.WARNING)
-            logging.getLogger("httpx").setLevel(logging.WARNING)
-            logging.getLogger("urllib3.connectionpool").setLevel(logging.WARNING)
+            make_logs(__name__, quiet_mode=vector_store.quiet_mode)
 
         except Exception as e:
             raise IndexBuildError(

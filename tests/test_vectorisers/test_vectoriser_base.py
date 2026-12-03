@@ -11,8 +11,6 @@ from classifai.vectorisers.base import VectoriserBase
 class IncompleteVectoriser(VectoriserBase):
     """Subclass that does NOT implement transform - should fail to instantiate."""
 
-    pass
-
 
 class ConcreteVectoriser(VectoriserBase):
     """Subclass that DOES implement transform - should instantiate fine."""

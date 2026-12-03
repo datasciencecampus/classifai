@@ -6,16 +6,17 @@ import logging
 
 import numpy as np
 
+from classifai._logging import make_logs
 from classifai._optional import check_deps
 from classifai.exceptions import ConfigurationError, ExternalServiceError, VectorisationError
 
 from .base import VectoriserBase
 
-logging.getLogger("google.auth").setLevel(logging.WARNING)
-logging.getLogger("google.cloud").setLevel(logging.WARNING)
-logging.getLogger("google.api_core").setLevel(logging.WARNING)
+make_logs("google.auth").setLevel(logging.WARNING)
+make_logs("google.cloud").setLevel(logging.WARNING)
+make_logs("google.api_core").setLevel(logging.WARNING)
 
-logger = logging.getLogger(__name__)
+logger = make_logs(__name__)
 
 
 class GcpVectoriser(VectoriserBase):

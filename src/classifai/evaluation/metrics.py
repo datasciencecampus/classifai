@@ -34,7 +34,7 @@ class Metric(ABC):
         Returns:
             MetricResult containing the metric name and computed value.
         """
-        pass
+        ...
 
 
 def _get_unique_labels(eval_data: pd.DataFrame) -> set[str]:
