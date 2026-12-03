@@ -87,6 +87,10 @@ We ensure a linear commit history by using squash merges for pull requests. This
 - You can find a setup guide in the readme.md detailing our linting and formatting strategy (primarly using Ruff).
 - Ensure your code is well-documented and includes tests where applicable.
 
+For Python logging, use `make_logs(__name__)` from `classifai._logging` to
+create a module-level logger rather than logging directly to the root logger.
+Pass `quiet_mode` only when configuring VectorStore verbosity; omitting it leaves
+the application's logging configuration unchanged.
 
 ### Testing
 We are developing a testing harness of `pytest` unit tests to ensure changes to one area to not silently cause problems in another.

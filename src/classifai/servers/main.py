@@ -11,7 +11,6 @@ API server.
 
 from __future__ import annotations
 
-import logging
 from enum import StrEnum
 from typing import Annotated, Literal
 
@@ -21,6 +20,7 @@ from fastapi import APIRouter, FastAPI, HTTPException, Query
 from fastapi.responses import RedirectResponse
 
 from .. import __version__
+from .._logging import make_logs
 from ..exceptions import ConfigurationError, DataValidationError
 from ..indexers.dataclasses import (
     VectorStoreEmbedInput,
@@ -39,6 +39,8 @@ from .pydantic_models import (
     convert_reverse_search_dataframe_to_pydantic_response,
     convert_search_dataframe_to_pydantic_response,
 )
+
+logger = make_logs(__name__)
 
 
 def get_router(vector_stores: list[VectorStore], endpoint_names: list[str]) -> APIRouter:
@@ -93,7 +95,7 @@ def get_router(vector_stores: list[VectorStore], endpoint_names: list[str]) -> A
                 context={"index": i, "vector_store_type": type(vs).__name__},
             )
 
-    logging.info("Starting ClassifAI Router")
+    logger.info("Starting ClassifAI Router")
     router = APIRouter()
     vector_stores_dict: dict[str, VectorStore] = dict(zip(endpoint_names, vector_stores, strict=True))
     make_endpoints(router, vector_stores_dict)
@@ -124,7 +126,7 @@ def get_server(vector_stores: list[VectorStore], endpoint_names: list[str]) -> F
     Returns:
         fastapi.FastAPI: A FastAPI server with initialized search endpoints.
     """
-    logging.info("Generating ClassifAI API")
+    logger.info("Generating ClassifAI API")
 
     openapi_tags = [
         {"name": endpoint, "description": f"Endpoints for the {endpoint} VectorStore"} for endpoint in endpoint_names
@@ -186,7 +188,7 @@ def run_server(  # noqa: PLR0913
         DataValidationError: If the input parameters are invalid, for example
             if the port value is out of bounds.
     """
-    logging.info("Starting ClassifAI API")
+    logger.info("Starting ClassifAI API")
 
     MAX_PORT, MIN_PORT = 65535, 1
     if not isinstance(port, int) or port < MIN_PORT or port > MAX_PORT:
@@ -226,7 +228,7 @@ def make_endpoints(main_router: APIRouter | FastAPI, vector_stores_dict: dict[st
             prefix=f"/{name}",
             tags=[name],
         )
-        logging.info("Registering endpoints for: %s", name)
+        logger.info("Registering endpoints for: %s", name)
 
         _create_search_endpoint(sub_router, name, store)
         _create_embedding_endpoint(sub_router, name, store)
